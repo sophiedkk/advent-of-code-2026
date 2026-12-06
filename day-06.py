@@ -1,4 +1,4 @@
-from collections import defaultdict, Counter
+from collections import defaultdict
 from pathlib import Path
 
 data = Path("./data/day-06.txt").read_text().strip().splitlines()
@@ -41,29 +41,24 @@ while len(placed) < len(neighbours):  # All next lights can simply be placed cau
     grid.append(new_row)
 
 middle = len(grid) // 2
-print(f"The middle is light: {grid[middle][middle]}")
+print(f"Part 1: The middle is light number {grid[middle][middle]}")
 
 
-def orientations(delta_x, delta_y):
-    return [(delta_x, delta_y), (-delta_y, delta_x), (-delta_x, -delta_y), (delta_y, -delta_x),  # rotations
-            (-delta_x, delta_y), (delta_y, delta_x), (delta_x, -delta_y), (-delta_y, -delta_x)]  # mirrored
+def turned(dx, dy):
+    return [(dx, dy), (-dy, dx), (-dx, -dy), (dy, -dx),  # rotations
+            (-dx, dy), (dy, dx), (dx, -dy), (-dy, -dx)]  # mirrored
 
 
-pos = {light: (x, y) for y, row in enumerate(grid) for x, light in enumerate(row)}
-target = {"1": (47, 30), "2": (29, 59), "3": (56, 35)}
+positions = {n: (x, y) for y, row in enumerate(grid) for x, n in enumerate(row)}
+targets = {"1": (47, 30), "2": (29, 59), "3": (56, 35)}
 
-rel_positions = {light: (x - pos["1"][0], y - pos["1"][1]) for light, (x, y) in pos.items()}
-rel_targets = {light: (x - target["1"][0], y - target["1"][1]) for light, (x, y) in target.items()}
+rel_positions = {n: (x - positions["1"][0], y - positions["1"][1]) for n, (x, y) in positions.items()}
+rel_targets = {n: (x - targets["1"][0], y - targets["1"][1]) for n, (x, y) in targets.items()}
 
-rotations = []
-for light in ["2", "3"]:
-    dx, dy = rel_positions[light]
-    candidates = orientations(dx, dy)  # mirrored
-    for index, candidate in enumerate(candidates):
-        if candidate == rel_targets[light]:
-            rotations.append(index)
-
-(orientation, _), = Counter(rotations).most_common(1)
-dx, dy = orientations(*rel_positions["2026"])[orientation]
-answer = (target["1"][0] + dx, target["1"][1] + dy)
-print(f"The new location is at point: {answer}")
+orientation = next(
+    i for i in range(8)
+    if all(turned(*rel_positions[n])[i] == rel_targets[n] for n in ("2", "3"))
+)
+delta_x, delta_y = turned(*rel_positions["2026"])[orientation]
+answer = (targets["1"][0] + delta_x, targets["1"][1] + delta_y)
+print(f"Part 2: The new location is at point {answer}")
